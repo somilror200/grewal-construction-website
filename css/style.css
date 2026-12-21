@@ -298,3 +298,97 @@ p{color:var(--muted);font-size:1rem}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* --- Refined interaction layer: magnetic CTAs, glide filters, origin menu --- */
+
+/* Magnetic CTAs + restrained hover sweep */
+.button,
+.nav-call{
+  --mag-x:0px;
+  --mag-y:0px;
+  will-change:transform;
+}
+.button{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transform:translate3d(var(--mag-x),var(--mag-y),0);
+}
+.button:hover{
+  transform:translate3d(var(--mag-x),calc(var(--mag-y) - 2px),0);
+}
+.nav-call{
+  transform:translate3d(var(--mag-x),var(--mag-y),0);
+}
+.button::after{
+  content:"";
+  position:absolute;
+  inset:-35% auto -35% -40%;
+  width:28%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-260%) skewX(-18deg);
+  transition:transform .65s var(--ease);
+  pointer-events:none;
+  z-index:2;
+}
+.button:hover::after,
+.button:focus-visible::after{
+  transform:translateX(650%) skewX(-18deg);
+}
+
+/* Gallery filter active state glides between pills */
+.gallery-toolbar{
+  position:relative;
+  isolation:isolate;
+}
+.gallery-filter{
+  position:relative;
+  z-index:1;
+  transition:color .28s ease,border-color .28s ease,background .28s ease,transform .25s var(--ease);
+}
+.gallery-filter.active,
+.gallery-filter.active:hover{
+  background:transparent;
+  border-color:transparent;
+  color:#fff;
+}
+.filter-glide{
+  position:absolute;
+  left:0;
+  top:0;
+  z-index:0;
+  border-radius:999px;
+  background:var(--ink);
+  box-shadow:0 8px 22px rgba(17,19,21,.16);
+  transition:transform .42s var(--ease),width .42s var(--ease),height .42s var(--ease);
+  pointer-events:none;
+}
+
+/* Mobile menu reveals from the hamburger's top-right origin */
+@media (max-width:860px){
+  @supports (clip-path:circle(20px at 20px 20px)){
+    .primary-nav{
+      transform:none;
+      clip-path:circle(0 at calc(100% - var(--pad) - 24px) 0);
+      opacity:0;
+      transition:clip-path .48s var(--ease),opacity .2s ease;
+    }
+    .primary-nav.open{
+      transform:none;
+      clip-path:circle(150vmax at calc(100% - var(--pad) - 24px) 0);
+      opacity:1;
+    }
+  }
+  .menu-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .menu-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .button,.nav-call{transform:none!important}
+  .button::after{display:none}
+  .filter-glide{transition:none}
+  @media (max-width:860px){
+    .primary-nav{clip-path:none!important;transition:none!important}
+  }
+}
