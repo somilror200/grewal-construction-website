@@ -113,3 +113,57 @@
     });
   }
 })();
+
+// Refined interaction layer: magnetic CTAs + gallery glide
+(() => {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (!reducedMotion && finePointer) {
+    document.querySelectorAll('.button, .nav-call').forEach((el) => {
+      el.addEventListener('pointermove', (event) => {
+        const rect = el.getBoundingClientRect();
+        const x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        const strength = el.classList.contains('nav-call') ? 7 : 10;
+        el.style.setProperty('--mag-x', `${(x * strength).toFixed(2)}px`);
+        el.style.setProperty('--mag-y', `${(y * strength * 0.65).toFixed(2)}px`);
+      });
+
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--mag-x', '0px');
+        el.style.setProperty('--mag-y', '0px');
+      });
+    });
+  }
+
+  const toolbar = document.querySelector('.gallery-toolbar');
+  const filters = toolbar ? Array.from(toolbar.querySelectorAll('[data-filter]')) : [];
+
+  if (toolbar && filters.length) {
+    const glide = document.createElement('span');
+    glide.className = 'filter-glide';
+    glide.setAttribute('aria-hidden', 'true');
+    toolbar.prepend(glide);
+
+    const syncGlide = () => {
+      const active = toolbar.querySelector('[data-filter].active');
+      if (!active) return;
+      glide.style.width = `${active.offsetWidth}px`;
+      glide.style.height = `${active.offsetHeight}px`;
+      glide.style.transform = `translate3d(${active.offsetLeft}px,${active.offsetTop}px,0)`;
+      filters.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button === active));
+      });
+    };
+
+    filters.forEach((button) => {
+      button.addEventListener('click', () => requestAnimationFrame(syncGlide));
+    });
+
+    window.addEventListener('resize', syncGlide, { passive: true });
+    if (document.fonts?.ready) document.fonts.ready.then(syncGlide);
+    syncGlide();
+  }
+})();
+
